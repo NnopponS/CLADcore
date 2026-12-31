@@ -1,0 +1,8 @@
+node_modules
+dist
+_work
+content
+.login.local
+*.tsbuildinfo
+*.err
+.claude
