@@ -542,7 +542,7 @@ a.row:not(.last), .readiness { border-radius: 12px; }
   .sheet-course + .sheet-course { break-before: page; }
   .sheet-top, .sheet tr, .sheet h3, .sheet h4 { break-inside: avoid; }
   .sheet h3, .sheet h4 { break-after: avoid; }
-  .sheet img { max-height: 42mm; }
+  .sheet img { max-height: 32mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 

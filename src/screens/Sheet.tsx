@@ -47,11 +47,13 @@ export function Sheet({ lang: fixed }: { lang?: string }) {
               <h3><mark>L{l.number}: {l.title[lang]}</mark></h3>
               {l.cards.map((card, i) => {
                 const vs = (card.visual?.split(',') ?? []).filter((id) => id !== 'ni-core1-L05-17').map((id) => visuals.get(id)).filter((v) => !!v); // that one is a GIF whose still frame says nothing on paper
+                // paper has room for three; the other case frames of a diagram stay in the lesson
+                const shown = vs.filter((v) => !/^card-.*-f\d+$/.test(v.id)).slice(0, 3);
                 return (
                   <div key={i} className="sheet-card">
                     <div className="sheet-top">
                       <h4><mark>{i + 1}. {card.title[lang]}</mark></h4>
-                      {vs.map((v) => (
+                      {shown.map((v) => (
                         <div key={v.id}>
                           <Picture path={v.png} alt={v.alt[lang]} />
                           {v.result && <Results text={v.result} />}
