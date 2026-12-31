@@ -6,6 +6,7 @@ export interface Question {
   domain: Domain;
   lesson: string;
   stem: string;
+  /** one picture, or several separated by commas */
   image?: string;
   visual?: string;
   options: { text: string; image?: string }[];

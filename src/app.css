@@ -603,3 +603,14 @@ a.row:not(.last), .readiness { border-radius: 12px; }
 .peek-bar .count { margin: 0; } .peek-bar .primary { margin-left: auto; }
 a.btn { display: inline-grid; place-items: center; }
 .sheet .sub .link { display: inline-block; margin-right: 14px; }
+
+/* scratch paper under a question */
+.scratch { margin-top: 20px; border: 2px solid var(--rule); border-radius: 16px; overflow: hidden; }
+.scratch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 2px solid var(--rule); }
+.scratch-bar strong { flex: 1 1 100%; font-size: 15px; }
+.scratch-bar button { min-height: 44px; padding: 0 12px; border: 2px solid var(--rule); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.scratch-bar button[aria-pressed='true'] { background: #ddf4ff; border-color: #84d8ff; color: var(--blue-dark); }
+.scratch-bar button:disabled { opacity: 0.4; cursor: default; }
+.scratch canvas { display: block; width: 100%; height: 280px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; background: linear-gradient(#eef3f7 1px, transparent 1px) 0 -1px / 24px 24px, linear-gradient(90deg, #eef3f7 1px, transparent 1px) -1px 0 / 24px 24px #fff; }
+.scratch canvas.tall { height: 640px; }
+@media (min-width: 560px) { .scratch-bar strong { flex: 1; } }

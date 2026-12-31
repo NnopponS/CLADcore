@@ -4,6 +4,7 @@ import { isCorrect } from '../logic/progress';
 import { Stem, Md } from './Md';
 import { VisualFigure, Zoomable } from './Figure';
 import { SeeCard } from './SeeCard';
+import { Scratch } from './Scratch';
 
 export const letter = (i: number) => String.fromCharCode(65 + i);
 
@@ -28,11 +29,11 @@ export function QuestionBody({ q, picked, onPick, revealed, struck = [], onStrik
   return (
     <div className="question">
       <Stem text={q.stem} />
-      {q.image && (
-        <figure className="figure">
-          <Zoomable key={q.image} path={q.image} alt="Question diagram" />
+      {q.image?.split(',').map((path) => (
+        <figure key={path} className="figure">
+          <Zoomable path={path} alt="Question diagram" />
         </figure>
-      )}
+      ))}
       <VisualFigure id={q.visual} />
       {multi && <p className="label">Select all that apply</p>}
       <ol className="options">
@@ -77,6 +78,7 @@ export function QuestionBody({ q, picked, onPick, revealed, struck = [], onStrik
           <SeeCard key={q.id} q={q} />
         </div>
       )}
+      {onPick && <Scratch key={q.id} id={q.id} />}
     </div>
   );
 }

@@ -26,7 +26,7 @@ function question(q) {
   if (!q.correct?.length || q.correct.some((i) => !(i >= 0 && i < q.options.length))) fail(q.id, 'bad correct');
   text(q.why, `${q.id} why`);
   if (q.card !== undefined && !(q.card >= 0 && q.card < (cardCount[q.lesson] ?? 0))) fail(q.id, `no card ${q.card} in ${q.lesson}`);
-  file(q.image, q.id);
+  q.image?.split(',').forEach((p) => file(p, q.id));
   visual(q.visual, q.id);
   q.options?.forEach((o) => file(o.image, q.id));
   const key = q.stem + (q.image ?? '') + JSON.stringify(q.options);
