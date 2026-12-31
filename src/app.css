@@ -242,24 +242,6 @@ th { font-weight: 600; border-bottom-color: var(--ink); }
 .done { padding: 32px 0; }
 
 /* exam */
-.runner .page { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-.runner-top { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 48px; padding: 0 16px; background: var(--paper); border-bottom: 1px solid var(--ink); }
-.runner-top > button:first-child { justify-self: start; min-width: 44px; font-size: 0.875rem; }
-.runner-top .count { justify-self: end; margin: 0; }
-.timer { min-height: 44px; min-width: 90px; text-align: center; font: 600 1.05rem var(--mono); }
-.timer.low { color: var(--bad); }
-.runner-bottom { position: fixed; inset: auto 0 0 0; z-index: 4; display: flex; justify-content: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--ink); }
-.runner-bottom .btn { flex: 1; max-width: 170px; padding: 0 6px; }
-.btn.flag.on { border-color: var(--environment); background: var(--environment); color: #fff; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin: 12px 0; }
-.grid button, .legend .k::before { border: 1px solid var(--rule-strong); background: var(--sheet); }
-.grid button { min-height: 44px; text-align: center; font: 0.875rem var(--mono); border-radius: 2px; }
-.grid button.answered, .legend .k.answered::before { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.grid button.flagged { box-shadow: inset 0 -5px 0 var(--environment); }
-.legend .k.flagged::before { box-shadow: inset 0 -4px 0 var(--environment); }
-.grid button.current { outline: 2px solid var(--fundamentals); outline-offset: 1px; }
-.legend { display: flex; gap: 16px; font: 0.75rem var(--mono); color: var(--muted); }
-.legend .k::before { content: ''; display: inline-block; width: 11px; height: 11px; margin-right: 6px; }
 .dialog { width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 20px; border: 1px solid var(--ink); border-radius: 2px; background: var(--paper); color: var(--ink); }
 .dialog::backdrop { background: rgb(27 26 23 / 0.45); }
 .dialog h2 { margin: 0 0 12px; }
@@ -314,7 +296,6 @@ strong, th { font-weight: 800; }
 .btn.primary { background: var(--go); border-color: var(--go-dark); border-top-color: var(--go); border-left-color: var(--go); border-right-color: var(--go); color: #fff; }
 .btn:disabled, .btn.primary:disabled { background: var(--rule); border-color: var(--rule); color: var(--rule-strong); }
 .btn.danger { color: var(--bad); border-color: #ffb2b2; }
-.btn.flag.on { border-color: #e08600; background: var(--environment); color: #fff; }
 .link { font-weight: 800; color: var(--blue); text-decoration: none; }
 .go { color: var(--blue); text-decoration: none; text-transform: uppercase; font-weight: 800; letter-spacing: 0.04em; }
 
@@ -406,9 +387,6 @@ a.row:not(.last), .readiness { border-radius: 12px; }
 
 /* exam */
 .runner-top, .runner-bottom { border-color: var(--rule); border-width: 2px; }
-.timer { font: 800 1.1rem var(--sans); color: var(--blue); }
-.grid button { border: 2px solid var(--rule); border-bottom-width: 4px; border-radius: 12px; font: 800 0.875rem var(--sans); }
-.grid button.answered, .legend .k.answered::before { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
 .dialog { border: 2px solid var(--rule); border-radius: 20px; }
 .score, .answer { border-color: var(--rule); border-width: 2px; }
 
@@ -606,17 +584,90 @@ a.btn { display: inline-grid; place-items: center; }
 
 /* scratch paper under a question */
 .scratch { margin-top: 20px; border: 2px solid var(--rule); border-radius: 16px; overflow: hidden; }
-.scratch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 2px solid var(--rule); }
-.scratch-bar strong { flex: 1 1 100%; font-size: 15px; }
+.scratch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; }
+.scratch-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.25s ease; }
+.scratch-body.open { grid-template-rows: 1fr; border-top: 2px solid var(--rule); }
+.scratch-body > div { min-height: 0; overflow: hidden; }
 .scratch-bar button { min-height: 44px; padding: 0 12px; border: 2px solid var(--rule); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .scratch-bar button[aria-pressed='true'] { background: #ddf4ff; border-color: #84d8ff; color: var(--blue-dark); }
 .scratch-bar button:disabled { opacity: 0.4; cursor: default; }
 .scratch canvas { display: block; width: 100%; height: 280px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; background: linear-gradient(#eef3f7 1px, transparent 1px) 0 -1px / 24px 24px, linear-gradient(90deg, #eef3f7 1px, transparent 1px) -1px 0 / 24px 24px #fff; }
 .scratch canvas.tall { height: 640px; }
-@media (min-width: 560px) { .scratch-bar strong { flex: 1; } }
+.scratch-bar .scratch-toggle { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; padding: 0 4px; border-color: transparent; text-align: left; }
+.scratch-toggle span { color: var(--blue-dark); }
+.scratch-toggle span::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 8px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.25s ease; }
+.scratch-toggle[aria-expanded='true'] span::after { margin-bottom: -1px; transform: rotate(225deg); }
+@media (min-width: 560px) { .scratch-bar .scratch-toggle { flex: 1; } }
+@media (prefers-reduced-motion: reduce) { .scratch-body, .scratch-toggle span::after { transition: none; } }
 .words { margin: 10px 0 0; }
 .words summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue-dark); font-weight: 700; cursor: pointer; }
 .results { margin: 4px 0 0; padding-left: 20px; font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
 .sheet .results { font-size: 9px; margin: 2px 0; }
 .frames { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .frames .figure { max-width: 100%; }
+
+/* mock exam: plain and square like the online test screen, unlike the rest of the site */
+.vue { min-height: 100dvh; background: #fff; color: #111; font: 16px/1.5 Tahoma, Verdana, 'Segoe UI', 'IBM Plex Sans Thai', sans-serif; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+.vue-intro { position: fixed; inset: 0; z-index: 20; overflow: auto; }
+.vue button { font-family: inherit; }
+.vue-proctor { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 4px 12px; background: #fff; }
+.vue-proctor button { display: grid; justify-items: center; min-width: 44px; min-height: 48px; padding: 2px 6px; color: #003b5c; font-size: 0.75rem; }
+.vue-proctor button[aria-pressed='true'] { background: #dcebf7; }
+.vue-proctor button svg { width: 26px; height: 26px; }
+.vue-cam { position: relative; width: 60px; height: 45px; }
+.vue-cam svg { width: 100%; height: 100%; display: block; }
+.vue-cam span { position: absolute; inset: auto 0 0 0; background: rgb(0 0 0 / 0.65); color: #fff; font-size: 0.6875rem; text-align: center; }
+.vue-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; min-height: 48px; padding: 0 16px; background: #0068a6; color: #fff; }
+.vue-top strong { flex: 1; min-width: 0; font-weight: 400; font-size: 1.125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vue-top button { display: flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vue-top button svg { width: 18px; height: 18px; }
+.vue-top button.low { background: #fff; color: #b3261e; padding: 0 8px; font-weight: 700; }
+.vue-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vue-sub { position: sticky; top: 48px; z-index: 5; display: flex; justify-content: space-between; min-height: 44px; padding: 0 16px; background: #a9c9ec; color: #00304f; }
+.vue-intro .vue-sub { min-height: 30px; }
+.vue-sub button { display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; }
+.vue-flag { width: 20px; height: 20px; color: #00304f; }
+.vue-page { max-width: 980px; margin: 0 auto; padding: 20px 16px 32px; }
+.vue-page h1 { font: 700 1.25rem/1.4 inherit; font-family: inherit; }
+.vue-page > ul { padding-left: 22px; } .vue-page > ul li { margin: 6px 0; }
+.vue-note { margin-top: 20px; padding: 12px 16px; border: 1px solid #0068a6; background: #eef5fb; }
+.vue-bottom { position: fixed; inset: auto 0 0 0; z-index: 6; display: flex; align-items: center; gap: 2px; min-height: 52px; padding: 0 8px env(safe-area-inset-bottom); background: #336699; color: #fff; }
+.vue-gap { flex: 1; }
+.vue-bottom button { min-height: 52px; padding: 0 14px; border-left: 1px solid #6d92b8; text-align: center; }
+.vue-bottom button:hover:not(:disabled), .vue-bottom button:active:not(:disabled) { background: #234d78; }
+.vue-bottom button:disabled { opacity: 0.45; }
+.vue-top :focus-visible, .vue-bottom :focus-visible { outline-color: #fff; outline-offset: -4px; }
+.vue-list { list-style: none; margin: 12px 0; padding: 0; border-top: 1px solid #9ab; columns: 260px; column-gap: 24px; }
+.vue-list li { break-inside: avoid; }
+.vue-list button { display: grid; grid-template-columns: 1fr 100px 24px; align-items: center; width: 100%; min-height: 44px; padding: 0 8px; border-bottom: 1px solid #c9d6e2; }
+.vue-list button:hover, .vue-list button[aria-current] { background: #dcebf7; }
+.vue-list .open { color: #b3261e; }
+.vue .stem, .vue .stem.md, .vue .stem.md > p:first-child { font-size: 1.0625rem; font-weight: 400; }
+.vue .label { font: inherit; color: #111; font-style: italic; }
+.vue .zoomable { border: 0; border-radius: 0; padding: 0; }
+.vue .options { gap: 0; }
+.vue .options li, .vue .options li.on { border: 0; border-radius: 0; background: none; }
+.vue .option { gap: 10px; min-height: 46px; padding: 10px 4px; }
+.vue .option:hover { background: #eef5fb; }
+.vue .option::before { content: ''; flex: none; width: 18px; height: 18px; margin-top: 3px; border: 1.5px solid #555; border-radius: 50%; }
+.vue .option:has(.key.square)::before { border-radius: 2px; }
+.vue .option[aria-pressed='true']::before { border-color: #0068a6; background: radial-gradient(#0068a6 0 45%, #fff 50%); }
+.vue .option[aria-pressed='true']:has(.key.square)::before { background: #0068a6; box-shadow: inset 0 0 0 3px #fff; }
+.vue .options .key, .vue .options li.on .key { display: block; width: auto; height: auto; border: 0; background: none; color: #111; font: inherit; }
+.vue .options .key::after { content: '.'; }
+.vue .strike { border-left: 0; color: #6b7785; }
+.vue .dialog { border: 1px solid #336699; border-radius: 4px; background: #fff; }
+.vue .dialog .btn, .vue .scratch-bar button { border: 1px solid #8a9aa9; border-radius: 3px; background: #f1f4f7; color: #111; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.vue .dialog .btn.primary { background: #336699; border-color: #336699; color: #fff; }
+.vue .dialog .btn.danger { color: var(--bad); }
+.vue-board { position: fixed; z-index: 10; top: 110px; right: 12px; width: min(620px, calc(100vw - 24px)); padding: 0 10px 10px; border: 1px solid #7d8790; border-radius: 6px; background: #f3f4f5; box-shadow: 0 6px 24px rgb(0 0 0 / 0.3); }
+.vue-board-bar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: move; touch-action: none; user-select: none; -webkit-user-select: none; }
+.vue-board-bar button { width: 44px; min-height: 44px; text-align: center; }
+.vue-board textarea { display: block; width: 100%; padding: 8px; border: 1px solid #9aa4ad; border-radius: 3px; background: #fff; font: inherit; resize: vertical; }
+.vue-board .scratch { margin-top: 8px; border: 1px solid #9aa4ad; border-radius: 3px; background: #fff; }
+.vue-board .scratch canvas { background: #fff; }
+@media (max-width: 560px) {
+  .vue-wide { display: none; }
+  .vue-top { gap: 10px; padding: 0 10px; } .vue-sub { padding: 0 10px; }
+  .vue-bottom button { padding: 0 9px; font-size: 0.875rem; }
+}

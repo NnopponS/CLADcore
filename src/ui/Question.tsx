@@ -91,7 +91,7 @@ export function QuestionBody({ q, picked, onPick, revealed, struck = [], onStrik
           <SeeCard key={q.id} q={q} />
         </div>
       )}
-      {onPick && <Scratch key={q.id} id={q.id} />}
+      {onPick && !onStrike /* the exam has one whiteboard instead */ && <Scratch key={q.id} id={q.id} />}
     </div>
   );
 }

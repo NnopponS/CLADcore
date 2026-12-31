@@ -7,6 +7,7 @@ import { go, href } from '../router';
 import { Dialog, DomainName, Head, Meter } from '../ui/bits';
 import { QuestionBody } from '../ui/Question';
 import { Bit } from '../ui/Bit';
+import { Intro } from './Runner';
 import type { Exam } from '../types';
 
 function start(exam: Exam, qids?: string[]) {
@@ -30,20 +31,18 @@ function weakExam(): Exam {
   const qids = pickWeak(progress.get(), lessons.map((l) => ({ qids: l.questions.map((q) => q.id) })), 20).sort(() => Math.random() - 0.5);
   return examFor({ examId: WEAK_ID, qids })!;
 }
-function startWeak() {
-  const e = weakExam();
-  start(e, e.questions.map((q) => q.id));
-}
 
 export function ExamList() {
   const p = progress.use();
   const s = session.use();
   const live = examFor(s);
   const [ask, setAsk] = useState<Exam | null>(null);
+  const [intro, setIntro] = useState<Exam | null>(null);
   const groups = [
     { title: 'New mock exams', list: exams.filter((e) => e.kind === 'new') },
     { title: 'Converted sample exams', list: exams.filter((e) => e.kind === 'classic') },
   ];
+  if (intro) return <Intro exam={intro} onBack={() => setIntro(null)} onBegin={() => start(intro, intro.id === WEAK_ID ? intro.questions.map((q) => q.id) : undefined)} />;
   return (
     <>
       <Head title="Exam" />
@@ -58,7 +57,7 @@ export function ExamList() {
         <h2>Built from your results</h2>
         <ul className="rows">
           <li>
-            <button type="button" className="row tall" onClick={() => (live ? setAsk(weakExam()) : startWeak())}>
+            <button type="button" className="row tall" onClick={() => (live ? setAsk : setIntro)(weakExam())}>
               <span className="grow">
                 <span>Weak-spot exam</span>
                 <span className="sub">20 questions · 30 min · wrong and untried questions from your lowest lessons</span>
@@ -79,7 +78,7 @@ export function ExamList() {
                   const latest = tries.at(-1);
                   return (
                     <li key={e.id}>
-                      <button type="button" className="row tall" onClick={() => (live ? setAsk(e) : start(e))}>
+                      <button type="button" className="row tall" onClick={() => (live ? setAsk : setIntro)(e)}>
                         <span className="grow">
                           <span>{e.title}</span>
                           <span className="sub">{e.questions.length} questions · {e.minutes} min · pass {e.passPercent}%</span>
@@ -107,7 +106,7 @@ export function ExamList() {
           <p>{live?.title} has not been submitted. Starting another exam deletes its answers.</p>
           <div className="actions">
             <button type="button" className="btn" onClick={() => setAsk(null)}>Cancel</button>
-            <button type="button" className="btn primary" onClick={() => (ask.id === WEAK_ID ? startWeak() : start(ask))}>Start new</button>
+            <button type="button" className="btn primary" onClick={() => { setIntro(ask); setAsk(null); }}>Start new</button>
           </div>
         </Dialog>
       )}

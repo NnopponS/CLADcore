@@ -8,6 +8,11 @@ const pages = new Map<string, Stroke[]>();
 /** Once a pencil is used, the hand resting on the screen must not draw. */
 let pencil = false;
 
+/** Hidden or shown, the same for every question and after a restart. Apart from the study progress. */
+const HIDDEN = 'cladcore.scratch-hidden';
+let hidden = false;
+try { hidden = localStorage.getItem(HIDDEN) === '1'; } catch { /* storage blocked: shown */ }
+
 function paint(c: CanvasRenderingContext2D, s: Stroke) {
   const [first, ...rest] = s.points;
   c.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
@@ -20,11 +25,12 @@ function paint(c: CanvasRenderingContext2D, s: Stroke) {
 }
 
 /** Paper to work out an answer on, with a finger, a pencil or the mouse. */
-export function Scratch({ id }: { id: string }) {
+export function Scratch({ id, board }: { id: string; board?: boolean }) {
   const th = progress.use().lang === 'th';
   const ref = useRef<HTMLCanvasElement>(null);
   const strokes = useRef(pages.get(id) ?? []);
   const live = useRef<number | null>(null);
+  const [open, setOpen] = useState(board || !hidden);
   const [erase, setErase] = useState(false);
   const [tall, setTall] = useState(false);
   const [count, setCount] = useState(strokes.current.length);
@@ -79,17 +85,32 @@ export function Scratch({ id }: { id: string }) {
     redraw();
   };
 
+  const toggle = () => {
+    hidden = open;
+    setOpen(!open);
+    try { localStorage.setItem(HIDDEN, open ? '1' : ''); } catch { /* remembered until the page closes */ }
+  };
+
   return (
     <section className="scratch" aria-label={th ? 'กระดาษทด' : 'Scratch paper'}>
       <div className="scratch-bar">
-        <strong>{th ? 'กระดาษทด' : 'Scratch paper'}</strong>
+        {!board && <button type="button" className="scratch-toggle" aria-expanded={open} onClick={toggle}>
+          <strong>{th ? 'กระดาษทด' : 'Scratch paper'}</strong>
+          <span>{open ? (th ? 'ซ่อน' : 'Hide') : (th ? 'แสดง' : 'Show')}</span>
+        </button>}
+        {open && <>
         <button type="button" aria-pressed={!erase} onClick={() => setErase(false)}>{th ? 'ปากกา' : 'Pen'}</button>
         <button type="button" aria-pressed={erase} onClick={() => setErase(true)}>{th ? 'ยางลบ' : 'Eraser'}</button>
         <button type="button" disabled={!count} onClick={() => keep(strokes.current.slice(0, -1))}>{th ? 'ย้อนกลับ' : 'Undo'}</button>
         <button type="button" disabled={!count} onClick={() => keep([])}>{th ? 'ล้าง' : 'Clear'}</button>
         <button type="button" aria-pressed={tall} onClick={() => setTall(!tall)}>{th ? 'ขยาย' : 'Taller'}</button>
+        </>}
       </div>
-      <canvas ref={ref} className={tall ? 'tall' : ''} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+      <div className={`scratch-body ${open ? 'open' : ''}`}>
+        <div>
+          <canvas ref={ref} className={tall ? 'tall' : ''} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+        </div>
+      </div>
     </section>
   );
 }
