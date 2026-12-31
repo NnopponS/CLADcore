@@ -11,6 +11,8 @@ export interface Question {
   options: { text: string; image?: string }[];
   correct: number[];
   why: Text;
+  /** index of the lesson card that explains it */
+  card?: number;
 }
 
 export interface Card {
@@ -48,12 +50,4 @@ export interface Visual {
   png: string;
   gif?: string;
   alt: Text;
-}
-
-/** One slide of the course deck. */
-export interface Slide {
-  n: number;
-  title: string;
-  notes: string;
-  file: string;
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DOMAIN_LABEL, flashcards, lessonById, pool, questionById } from '../data';
-import { DOMAINS, dueCards, rateCard, tally } from '../logic/progress';
+import { DOMAINS, dueCards, freshFirst, rateCard, shuffle, tally } from '../logic/progress';
 import { progress, update } from '../store';
 import { go, href } from '../router';
 import { DomainName, Head } from '../ui/bits';
@@ -20,8 +20,6 @@ function deck() {
 }
 
 const queuedIds = () => Object.keys(progress.get().queue).filter((id) => questionById.has(id));
-
-const shuffle = <T,>(list: T[]) => list.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
 
 export function ReviewHome() {
   const p = progress.use();
@@ -108,18 +106,13 @@ export function Cards() {
   );
 }
 
-const lessonNote = (q: Question) => {
-  const l = lessonById.get(q.lesson);
-  return l ? <p><a className="link" href={href(`learn/${l.id}`)}>Lesson: {l.title[progress.get().lang]}</a></p> : null;
-};
-
 export function Wrong() {
   const [round, setRound] = useState(0);
   const list = () => shuffle(queuedIds()).slice(0, ROUND).map((id) => questionById.get(id)!);
   return (
     <>
       <Head title="Wrong answers" back="review" />
-      <Practice key={round} questions={list()} note={lessonNote} done={(right) => <WrongDone right={right} again={() => setRound(round + 1)} />} />
+      <Practice key={round} questions={list()} done={(right) => <WrongDone right={right} again={() => setRound(round + 1)} />} />
     </>
   );
 }
@@ -140,24 +133,27 @@ function WrongDone({ right, again }: { right: number; again: () => void }) {
 }
 
 export function Drill({ domain }: { domain: Domain }) {
+  return <Rounds title={`${DOMAIN_LABEL[domain]} drill`} from={pool[domain]} />;
+}
+
+/** Questions from a few lessons, such as the weakest ones in a mock exam. */
+export function LessonDrill({ ids }: { ids: string[] }) {
+  return <Rounds title="Weak lessons drill" from={ids.flatMap((id) => lessonById.get(id)?.questions ?? [])} />;
+}
+
+function Rounds({ title, from }: { title: string; from: Question[] }) {
   const [round, setRound] = useState(0);
-  const list = () => {
-    const { last } = progress.get();
-    const rank = (q: Question) => (!(q.id in last) ? 0 : last[q.id] ? 2 : 1);
-    return shuffle(pool[domain]).sort((a, b) => rank(a) - rank(b)).slice(0, ROUND);
-  };
   return (
     <>
-      <Head title={`${DOMAIN_LABEL[domain]} drill`} back="review" />
+      <Head title={title} back="review" />
       <Practice
         key={round}
-        questions={list()}
-        note={lessonNote}
+        questions={freshFirst(progress.get(), shuffle(from)).slice(0, ROUND)}
         done={(right) => (
           <div className="done">
-            {pool[domain].length ? <Finish right={right} total={Math.min(ROUND, pool[domain].length)} /> : <p>No questions for this domain yet.</p>}
+            {from.length ? <Finish right={right} total={Math.min(ROUND, from.length)} /> : <p>No questions here yet.</p>}
             <div className="actions">
-              {pool[domain].length > 0 && <button type="button" className="btn" onClick={() => setRound(round + 1)}>Another round</button>}
+              {from.length > 0 && <button type="button" className="btn" onClick={() => setRound(round + 1)}>Another round</button>}
               <button type="button" className="btn primary" onClick={() => go('review')}>Back to review</button>
             </div>
           </div>

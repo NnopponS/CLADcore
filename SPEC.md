@@ -29,12 +29,12 @@ blueprint fundamentals 50 / environment 25 / best-practices 15 / hardware 10) wi
   Progress in localStorage (export/import as JSON). No Tailwind, one hand-written CSS file with tokens.
   Deploys to GitHub Pages from dist/. Images and PDFs are loaded with `useFile(path)`.
 - No LabVIEW launching, no PDF viewer, nothing that needs the local machine.
-- Screens: Home (one clear next action, days to exam, readiness per domain, weakest lessons);
-  Learn (lesson list by priority; lesson view = one card at a time with next/back and swipe, then traps,
-  then a quick check with instant feedback); Review (spaced-repetition flashcards, wrong-answer queue that a
+- Screens: Home (one clear next action, today's plan up to the exam, exam-ready check, readiness per domain);
+  Learn (lesson list by priority; lesson view = one card at a time with next/back and swipe, one recall question
+  after every third card, then traps, then a 10-question quiz: 80% passes, missed questions return until right); Review (spaced-repetition flashcards, wrong-answer queue that a
   question leaves after 2 correct answers in a row, drill by domain); Exam (exam list; OnVUE-like runner with
   timer, flag, strike-through, question grid, review screen, confirm submit, survives reload; result with domain
-  scores and wrong-answer review showing explanation, visual and a link to the lesson card).
+  scores and wrong-answer review showing explanation, visual and the lesson card, plus a drill on the lessons that lost the most marks).
 - Language toggle EN / TH for teaching text and explanations. Question stems and options stay English.
 - Mobile first: 360px wide without horizontal scroll, bottom tab bar, 44px touch targets, diagrams tap to zoom.
 - Look: a quiet engineering notebook. Off-white paper, near-black ink, 1px rules instead of boxes and shadows,

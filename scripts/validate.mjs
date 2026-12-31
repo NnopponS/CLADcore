@@ -9,6 +9,7 @@ const domains = ['fundamentals', 'environment', 'best-practices', 'hardware'];
 const errors = [];
 const ids = new Set();
 const stems = new Map();
+const cardCount = Object.fromEntries(list('lessons').map((f) => read(`lessons/${f}`)).map((l) => [l.id, l.cards.length]));
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 const text = (t, where) => (t?.en?.trim() && t?.th?.trim()) || fail(where, 'needs en and th');
 const file = (p, where) => !p || fs.existsSync(path.join(root, 'files', p)) || fail(where, `missing files/${p}`);
@@ -24,6 +25,7 @@ function question(q) {
   if (!(q.options?.length >= 2) || q.options.some((o) => !o.text?.trim() && !o.image)) fail(q.id, 'bad options');
   if (!q.correct?.length || q.correct.some((i) => !(i >= 0 && i < q.options.length))) fail(q.id, 'bad correct');
   text(q.why, `${q.id} why`);
+  if (q.card !== undefined && !(q.card >= 0 && q.card < (cardCount[q.lesson] ?? 0))) fail(q.id, `no card ${q.card} in ${q.lesson}`);
   file(q.image, q.id);
   visual(q.visual, q.id);
   q.options?.forEach((o) => file(o.image, q.id));

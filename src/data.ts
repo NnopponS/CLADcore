@@ -82,10 +82,3 @@ export interface Flash {
   a: Text;
 }
 export const flashcards: Flash[] = lessons.flatMap((l) => l.flash.map((f) => ({ ...f, lesson: l.id })));
-
-/** Card to open when a question points back to its lesson. */
-export function cardFor(q: Question): number {
-  const cards = lessonById.get(q.lesson)?.cards ?? [];
-  const i = q.visual ? cards.findIndex((c) => c.visual === q.visual) : -1;
-  return Math.max(0, i);
-}

@@ -8,6 +8,8 @@ const DAY = 86_400_000;
 /** Flashcard boxes. Short on purpose: the exam is days away, not months. */
 const GAPS = [10 * 60_000, DAY / 2, DAY, 2 * DAY, 4 * DAY];
 export const CLEAR_STREAK = 2;
+export const QUIZ_SIZE = 10;
+export const QUIZ_PASS = 80;
 
 export interface Score {
   correct: number;
@@ -40,6 +42,8 @@ export interface Progress {
   /** lesson id -> number of cards reached */
   seen: Record<string, number>;
   attempts: Attempt[];
+  /** lesson id -> best quiz score in percent, and when it was first passed */
+  quiz: Record<string, { best: number; passedAt?: number }>;
 }
 
 export function localDate(ms: number): string {
@@ -49,7 +53,7 @@ export function localDate(ms: number): string {
 }
 
 export function emptyProgress(_now: number): Progress {
-  return { v: 1, lang: 'en', examDate: '2027-01-03', cards: {}, queue: {}, last: {}, seen: {}, attempts: [] };
+  return { v: 1, lang: 'en', examDate: '2027-01-03', cards: {}, queue: {}, last: {}, seen: {}, attempts: [], quiz: {} };
 }
 
 /** Accepts stored or imported JSON. Returns null when it is not a CLADcore progress file. */
@@ -67,6 +71,7 @@ export function parseProgress(json: string, now: number): Progress | null {
       queue: obj(raw.queue) ? raw.queue : {},
       last: obj(raw.last) ? raw.last : {},
       seen: obj(raw.seen) ? raw.seen : {},
+      quiz: obj(raw.quiz) ? raw.quiz : {},
       attempts: raw.attempts.filter((a: Attempt) => a?.id && a.score?.domains && a.answers && a.flagged),
     };
   } catch {
@@ -86,6 +91,23 @@ export function recordAnswer(p: Progress, qid: string, ok: boolean): Progress {
     if (queue[qid] >= CLEAR_STREAK) delete queue[qid];
   }
   return { ...p, queue, last: { ...p.last, [qid]: ok } };
+}
+
+export const passed = (p: Progress, lesson: string) => p.quiz[lesson]?.passedAt !== undefined;
+
+export function recordQuiz(p: Progress, lesson: string, right: number, total: number, now: number): Progress {
+  const old = p.quiz[lesson];
+  const percent = total ? Math.round((right / total) * 100) : 0;
+  const passedAt = old?.passedAt ?? (percent >= QUIZ_PASS ? now : undefined);
+  return { ...p, quiz: { ...p.quiz, [lesson]: { best: Math.max(percent, old?.best ?? 0), ...(passedAt !== undefined && { passedAt }) } } };
+}
+
+export const shuffle = <T,>(list: T[]) => list.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+
+/** Never tried first, then missed, then right. Order inside each group is kept. */
+export function freshFirst<T extends { id: string }>(p: Progress, questions: T[]): T[] {
+  const rank = (id: string) => (!(id in p.last) ? 0 : p.last[id] ? 2 : 1);
+  return [...questions].sort((a, b) => rank(a.id) - rank(b.id));
 }
 
 export function rateCard(p: Progress, id: string, good: boolean, now: number): Progress {
@@ -178,6 +200,7 @@ export type NextAction =
   | { kind: 'wrong'; count: number }
   | { kind: 'flash'; count: number }
   | { kind: 'learn'; lesson: string; step: number }
+  | { kind: 'quiz'; lesson: string }
   | { kind: 'exam' };
 
 /** The single thing to do now. `lessons` arrives in study order. */
@@ -189,8 +212,11 @@ export function nextAction(p: Progress, lessons: LessonRef[], hasSession: boolea
   if (due >= 10) return { kind: 'flash', count: due };
   // The day before and the day of the exam: rehearse instead of reading new material.
   if (daysUntil(p.examDate, now) <= 1 && !p.attempts.some((a) => now - a.at < DAY)) return { kind: 'exam' };
-  const open = lessons.find((l) => (p.seen[l.id] ?? 0) < l.cards);
-  if (open) return { kind: 'learn', lesson: open.id, step: Math.min(p.seen[open.id] ?? 0, open.cards - 1) };
+  const open = lessons.find((l) => !passed(p, l.id));
+  if (open) {
+    const seen = p.seen[open.id] ?? 0;
+    return seen < open.cards ? { kind: 'learn', lesson: open.id, step: seen } : { kind: 'quiz', lesson: open.id };
+  }
   if (queued) return { kind: 'wrong', count: queued };
   return { kind: 'exam' };
 }

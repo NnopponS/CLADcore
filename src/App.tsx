@@ -5,7 +5,7 @@ import { DOMAINS } from './logic/progress';
 import type { Domain } from './types';
 import { Home } from './screens/Home';
 import { LearnList, LessonView } from './screens/Learn';
-import { Cards, Drill, ReviewHome, Wrong } from './screens/Review';
+import { Cards, Drill, LessonDrill, ReviewHome, Wrong } from './screens/Review';
 import { ExamList, Result } from './screens/Exams';
 import { Runner } from './screens/Runner';
 import { Sheet } from './screens/Sheet';
@@ -32,6 +32,7 @@ export function App() {
       b === 'cards' ? <Cards />
       : b === 'wrong' ? <Wrong />
       : b === 'drill' && DOMAINS.includes(c as Domain) ? <Drill key={c} domain={c as Domain} />
+      : b === 'lessons' && c ? <LessonDrill key={c} ids={c.split(',')} />
       : <ReviewHome />
     )
     : a === 'exam' ? <ExamList />

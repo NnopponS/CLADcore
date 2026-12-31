@@ -3,6 +3,7 @@ import { progress } from '../store';
 import { isCorrect } from '../logic/progress';
 import { Stem, Md } from './Md';
 import { VisualFigure, Zoomable } from './Figure';
+import { SeeCard } from './SeeCard';
 
 export const letter = (i: number) => String.fromCharCode(65 + i);
 
@@ -73,6 +74,7 @@ export function QuestionBody({ q, picked, onPick, revealed, struck = [], onStrik
         <div className={`why ${ok ? 'right' : 'wrong'}`} role="status">
           <strong>{ok ? 'Correct' : picked.length ? 'Not correct' : 'Not answered'}</strong>
           <Md>{q.why[lang]}</Md>
+          <SeeCard key={q.id} q={q} />
         </div>
       )}
     </div>

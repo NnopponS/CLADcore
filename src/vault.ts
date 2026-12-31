@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { deriveKey, open } from './logic/crypt';
-import type { Exam, Lesson, Slide, Visual } from './types';
+import type { Exam, Lesson, Visual } from './types';
 
 interface Core {
   lessons: Lesson[];
   exams: Exam[];
   visuals: Visual[];
-  slides: Record<string, Slide[]>;
   /** path -> [encrypted file name, checksum] */
   files: Record<string, [string, string]>;
 }

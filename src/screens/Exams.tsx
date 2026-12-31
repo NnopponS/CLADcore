@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { cardFor, examFor, exams, lessonById, lessons, WEAK_ID } from '../data';
+import { examFor, exams, lessonById, lessons, WEAK_ID } from '../data';
+import { weakestIn } from '../logic/plan';
 import { DOMAINS, isCorrect, localDate, pickWeak } from '../logic/progress';
 import { progress, session } from '../store';
 import { go, href } from '../router';
@@ -128,6 +129,7 @@ export function Result({ id }: { id: string }) {
     );
   }
   const passed = attempt.score.percent >= exam.passPercent;
+  const weak = weakestIn(exam.questions.map((q) => ({ lesson: q.lesson, ok: isCorrect(q, attempt.answers[q.id]) }))).filter((l) => lessonById.has(l));
   const items = exam.questions.map((q, n) => ({ q, n })).filter(({ q }) => all || !isCorrect(q, attempt.answers[q.id]));
   return (
     <>
@@ -158,6 +160,17 @@ export function Result({ id }: { id: string }) {
           );
         })}
       </ul>
+      {weak.length > 0 && (
+        <>
+          <h2>Where you lost the most marks</h2>
+          <ul className="rows">
+            {weak.map((l) => (
+              <li key={l}><a className="row" href={href(`learn/${l}`)}><span className="grow">{lessonById.get(l)!.title[p.lang]}</span><span className="go">Read</span></a></li>
+            ))}
+          </ul>
+          <div className="actions"><a className="btn primary" href={href(`review/lessons/${weak.join(',')}`)}>Drill these {weak.length}</a></div>
+        </>
+      )}
       <h2>Answers</h2>
       <div className="segmented">
         <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>Wrong ({attempt.score.total - attempt.score.correct})</button>
@@ -165,12 +178,10 @@ export function Result({ id }: { id: string }) {
       </div>
       {!items.length && <p className="empty">Every answer was correct.</p>}
       {items.map(({ q, n }) => {
-        const lesson = lessonById.get(q.lesson);
         return (
           <article key={q.id} className="answer">
             <p className="count">Question {n + 1}{attempt.flagged.includes(q.id) ? ' · flagged' : ''}</p>
             <QuestionBody q={q} picked={attempt.answers[q.id] ?? []} revealed />
-            {lesson && <a className="link" href={href(`learn/${lesson.id}/${cardFor(q)}`)}>Lesson: {lesson.title[p.lang]}</a>}
           </article>
         );
       })}

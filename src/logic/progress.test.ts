@@ -58,6 +58,21 @@ test('weak-spot picker: wrong first, then untried, weakest lesson first, capped 
   assert.deepEqual(P.pickWeak(p, lessons, 9, 1), ['c1', 'b1', 'a3']);
 });
 
+test('a lesson passes at 80% and stays passed; old progress files still load', () => {
+  let p = P.recordQuiz(P.emptyProgress(now), 'l1', 7, 10, now);
+  assert.equal(P.passed(p, 'l1'), false);
+  p = P.recordQuiz(p, 'l1', 8, 10, now + 5);
+  p = P.recordQuiz(p, 'l1', 3, 10, now + 9);
+  assert.deepEqual(p.quiz.l1, { best: 80, passedAt: now + 5 });
+  const { quiz: _, ...old } = P.emptyProgress(now);
+  assert.deepEqual(P.parseProgress(JSON.stringify(old), now)!.quiz, {});
+});
+
+test('quiz draws new questions first, then missed ones', () => {
+  const p = { ...P.emptyProgress(now), last: { a: true, b: false } };
+  assert.deepEqual(P.freshFirst(p, ['a', 'b', 'c'].map((id) => ({ id }))).map((x) => x.id), ['c', 'b', 'a']);
+});
+
 test('next action, days left and import', () => {
   const p = P.emptyProgress(now);
   assert.equal(p.examDate, '2027-01-03');
@@ -65,7 +80,9 @@ test('next action, days left and import', () => {
   assert.equal(P.daysUntil('2027-01-03', early), 4);
   const lessons = [{ id: 'l1', cards: 4 }];
   assert.deepEqual(P.nextAction(p, lessons, false, early), { kind: 'learn', lesson: 'l1', step: 0 });
-  assert.equal(P.nextAction({ ...p, seen: { l1: 4 } }, lessons, false, now).kind, 'exam');
+  assert.deepEqual(P.nextAction({ ...p, seen: { l1: 4 } }, lessons, false, early), { kind: 'quiz', lesson: 'l1' });
+  assert.equal(P.nextAction(P.recordQuiz(p, 'l1', 8, 10, early), lessons, false, early).kind, 'exam');
+  assert.equal(P.nextAction(p, lessons, false, now).kind, 'exam');
   assert.equal(P.nextAction(p, lessons, true, now).kind, 'resume');
   assert.equal(P.parseProgress('{"nope":1}', now), null);
   assert.deepEqual(P.parseProgress(JSON.stringify(p), now), p);

@@ -2,11 +2,13 @@ import { Bit } from '../ui/Bit';
 import { Md } from '../ui/Md';
 import { useRef, useState } from 'react';
 import { DOMAIN_LABEL, examFor, exams, lessonById, lessons, pool } from '../data';
-import { DOMAINS, WEIGHT, daysUntil, emptyProgress, estimate, nextAction, parseProgress, tally, type Tally } from '../logic/progress';
+import { DOMAINS, WEIGHT, daysUntil, emptyProgress, estimate, nextAction, parseProgress, passed, tally, type Tally } from '../logic/progress';
 import { progress, session, update } from '../store';
 import { href } from '../router';
 import { logout } from '../vault';
 import { Dialog, DomainName, Meter, Wire } from '../ui/bits';
+import { Today } from '../ui/Today';
+import { examReady } from '../logic/plan';
 import type { Domain } from '../types';
 
 export function Home() {
@@ -42,6 +44,8 @@ export function Home() {
         const l = lessonById.get(action.lesson)!;
         return { to: `learn/${l.id}/${action.step}`, verb: action.step ? 'Continue lesson' : 'Start lesson', what: l.title[p.lang] };
       }
+      case 'quiz':
+        return { to: `learn/${action.lesson}/quiz`, verb: 'Take the lesson quiz', what: lessonById.get(action.lesson)!.title[p.lang] };
       case 'exam': {
         const taken = new Set(p.attempts.map((a) => a.examId));
         const e = exams.find((x) => !taken.has(x.id)) ?? exams[0];
@@ -65,6 +69,14 @@ export function Home() {
         </span>
       </div>
 
+      <a className="next" href={href(next.to)}>
+        <span className="next-verb">{next.verb}</span>
+        <span className="next-what">{next.what}</span>
+        <span className="next-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <Today all />
+
       {tip && (
         <a className="bit-says" href={href(`learn/${tipLesson.id}/${tipLesson.cards.length}`)}>
           <Bit size={88} />
@@ -72,26 +84,13 @@ export function Home() {
         </a>
       )}
 
+      <Ready check={examReady(p, lessons, byDomain)} />
+
       <ul className="chips">
         <li><strong>{xp}</strong><span>XP</span></li>
-        <li><strong>{lessons.filter((l) => (p.seen[l.id] ?? 0) >= l.cards.length).length}/{lessons.length}</strong><span>lessons read</span></li>
+        <li><strong>{lessons.filter((l) => passed(p, l.id)).length}/{lessons.length}</strong><span>lessons passed</span></li>
         <li><strong>{p.attempts.length}</strong><span>exams taken</span></li>
       </ul>
-
-      <a className="next" href={href(next.to)}>
-        <span className="next-verb">{next.verb}</span>
-        <span className="next-what">{next.what}</span>
-        <span className="next-arrow" aria-hidden="true">→</span>
-      </a>
-
-      <a className="row" href={href('sheet')}>
-
-        <span className="grow">Cheat sheet<span className="sub">traps, array functions, DAQmx order · printable</span></span>
-
-        <span className="go">Open</span>
-
-      </a>
-
 
       <h2>
         Readiness <span className="aside">{overall === null ? 'pass mark 70%' : `estimate ${overall}%, pass 70%`}</span>
@@ -131,6 +130,32 @@ export function Home() {
 
       <Backup />
     </>
+  );
+}
+
+/** What still stands between you and the exam. */
+function Ready({ check }: { check: ReturnType<typeof examReady> }) {
+  const { high, mocks, weak } = check;
+  const rows = [
+    { ok: high.passed === high.total, to: 'learn', what: 'Pass every high-priority lesson', now: `${high.passed} of ${high.total}` },
+    { ok: mocks.length === 2 && mocks.every((m) => m >= 80), to: 'exam', what: 'Score 80% on two mocks in a row', now: mocks.length ? mocks.map((m) => `${m}%`).join(', ') : 'none yet' },
+    { ok: !weak.length, to: weak.length ? `review/drill/${weak[0]}` : 'review', what: 'Reach 70% in every domain', now: weak.length ? `${weak.length} to go` : 'done' },
+  ];
+  return (
+    <section>
+      <h2>Ready for the exam? <span className="aside">{check.ok ? 'yes, all three done' : `${rows.filter((r) => r.ok).length} of 3 done`}</span></h2>
+      <ul className="rows tasks">
+        {rows.map((r) => (
+          <li key={r.what}>
+            <a className="row" href={href(r.to)}>
+              <span className={`tick-box ${r.ok ? 'on' : ''}`} aria-hidden="true">{r.ok ? '✓' : ''}</span>
+              <span className="grow">{r.what}</span>
+              <span className="sub">{r.now}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

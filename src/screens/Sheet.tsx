@@ -66,7 +66,7 @@ export function Sheet({ lang: fixed }: { lang?: string }) {
             <article key={l.id} className="sheet-lesson">
               <h3><mark>L{l.number}: {l.title[lang]}</mark></h3>
               {l.cards.map((card, i) => {
-                const vs = (card.visual?.split(',') ?? []).map((id) => visuals.get(id)).filter((v) => !!v);
+                const vs = (card.visual?.split(',') ?? []).filter((id) => !id.startsWith('ni-')).map((id) => visuals.get(id)).filter((v) => !!v);
                 return (
                   <div key={i} className="sheet-card">
                     <h4><mark>{i + 1}. {card.title[lang]}</mark></h4>
