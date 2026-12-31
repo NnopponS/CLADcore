@@ -19,7 +19,7 @@ if (!fs.existsSync(loginFile)) {
   console.log('New login written to .login.local');
 }
 const login = Object.fromEntries(fs.readFileSync(loginFile, 'utf8').split(/\r?\n/).filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]));
-if (!login.username || (login.password ?? '').length < 16) throw new Error('.login.local needs username= and a password= of at least 16 characters');
+if (!login.username || !login.password) throw new Error('.login.local needs username= and password=');
 
 const vault = path.join(root, 'public/vault');
 fs.mkdirSync(vault, { recursive: true });

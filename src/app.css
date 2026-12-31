@@ -533,7 +533,7 @@ a.row:not(.last), .readiness { border-radius: 12px; }
 .sheet h4 { margin: 10px 0 4px; font: 600 0.9rem var(--pen); }
 .sheet h4 mark { background: #ffc9d6; padding: 0 6px; border-radius: 3px; }
 .sheet-lesson { padding-bottom: 10px; border-bottom: 2px dashed #1b1a17; }
-.sheet-card img { display: block; max-width: 100%; max-height: 240px; margin: 4px 0; border: 1px solid var(--rule); border-radius: 4px; }
+.sheet img { display: block; max-width: 100%; max-height: 240px; margin: 4px 0; border: 1px solid var(--rule); border-radius: 4px; }
 .sheet .md { font-size: 0.8125rem; line-height: 1.4; }
 .sheet .md table, .sheet table { border: 1px solid var(--rule-strong); border-radius: 0; font-size: 0.78rem; }
 .sheet .md th, .sheet .md td, .sheet th, .sheet td { padding: 2px 6px; border-bottom: 1px solid var(--rule); }
@@ -546,9 +546,13 @@ a.row:not(.last), .readiness { border-radius: 12px; }
 .sheet .pen.red, .sheet .pen.red .md { color: #c1121f; font-family: var(--pen); }
 .sheet ul.pen { list-style: '★ '; padding-left: 20px; }
 .sheet ul.pen .md > p { margin: 0; }
-.sheet .chain { font-size: 0.8rem; line-height: 1.7; }
-.sheet .chain b { padding: 1px 5px; border: 1px solid #1b1a17; border-radius: 3px; white-space: nowrap; }
-@media (min-width: 900px) { .page:has(.sheet) { max-width: 1100px; } .sheet-course { columns: 2; column-gap: 28px; column-rule: 2px solid #e03131; } .sheet-course > h2 { column-span: all; } .sheet-card, .sheet tr { break-inside: avoid; } }
+.sheet .say { margin: 4px 0 6px; padding: 5px 9px; border-radius: 6px; background: #eaf7e3; font-size: 0.85rem; line-height: 1.55; }
+.sheet .say > p { margin: 0; }
+.sheet .quick { padding: 5px 0; border-top: 1px solid var(--rule); font-size: 0.82rem; line-height: 1.5; break-inside: avoid; }
+.sheet .quick .eg { font: 0.76rem/1.5 var(--mono); color: #1d3fae; }
+.sheet .quick .pen { margin: 0; }
+.sheet .mech { display: block; width: 100%; max-width: 180px; margin-top: 2px; }
+@media (min-width: 900px) { .page:has(.sheet) { max-width: 1100px; } .sheet-course { columns: 2; column-gap: 28px; column-rule: 2px solid #e03131; } .sheet-course > h2 { column-span: all; } .sheet-top, .sheet tr { break-inside: avoid; } }
 @media print {
   @page { size: A4; margin: 8mm; }
   html { font-size: 10px; }
@@ -557,9 +561,10 @@ a.row:not(.last), .readiness { border-radius: 12px; }
   .page { padding: 0 !important; max-width: none !important; }
   .sheet-course { columns: 2; column-gap: 7mm; column-rule: 1.5px solid #e03131; }
   .sheet-course > h2 { column-span: all; }
-  .sheet-card, .sheet tr, .sheet h3, .sheet h4 { break-inside: avoid; }
+  .sheet-course + .sheet-course { break-before: page; }
+  .sheet-top, .sheet tr, .sheet h3, .sheet h4 { break-inside: avoid; }
   .sheet h3, .sheet h4 { break-after: avoid; }
-  .sheet-card img { max-height: 42mm; }
+  .sheet img { max-height: 42mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 

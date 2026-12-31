@@ -18,6 +18,8 @@ export interface Question {
 export interface Card {
   title: Text;
   body: Text;
+  /** plain-words explanation with an example, printed on the cheat sheet */
+  explain?: Text;
   /** one visual id, or several separated by commas */
   visual?: string;
 }

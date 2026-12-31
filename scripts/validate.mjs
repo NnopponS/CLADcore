@@ -43,6 +43,7 @@ for (const f of list('lessons')) {
   l.cards?.forEach((c, i) => {
     text(c.title, `${f} card ${i}`);
     text(c.body, `${f} card ${i}`);
+    text(c.explain, `${f} card ${i} explain`);
     visual(c.visual, `${f} card ${i}`);
     if (c.body?.en?.length > 600) fail(f, `card ${i} body over 600 chars`);
   });
