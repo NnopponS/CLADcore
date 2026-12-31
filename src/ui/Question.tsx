@@ -22,19 +22,31 @@ export function QuestionBody({ q, picked, onPick, revealed, struck = [], onStrik
   const { lang } = progress.use();
   const multi = q.correct.length > 1;
   const ok = isCorrect(q, picked);
+  // As in the real exam: once the diagram is a picture, its description waits behind a tap.
+  const [ask, words] = q.image ? q.stem.split('Block diagram, described:') : [q.stem];
   const pick = (i: number) => {
     if (!multi) return onPick?.([i]);
     onPick?.(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i].sort());
   };
   return (
     <div className="question">
-      <Stem text={q.stem} />
-      {q.image?.split(',').map((path) => (
-        <figure key={path} className="figure">
-          <Zoomable path={path} alt="Question diagram" />
-        </figure>
-      ))}
+      <Stem text={ask} />
+      {q.image && (
+        <div className="frames">
+          {q.image.split(',').map((path) => (
+            <figure key={path} className="figure">
+              <Zoomable path={path} alt="Question diagram" />
+            </figure>
+          ))}
+        </div>
+      )}
       <VisualFigure id={q.visual} />
+      {words && (
+        <details className="words">
+          <summary>{lang === 'th' ? 'อ่าน diagram เป็นข้อความ' : 'Read the diagram in words'}</summary>
+          <Md>{words}</Md>
+        </details>
+      )}
       {multi && <p className="label">Select all that apply</p>}
       <ol className="options">
         {q.options.map((o, i) => {
@@ -75,6 +87,7 @@ export function QuestionBody({ q, picked, onPick, revealed, struck = [], onStrik
         <div className={`why ${ok ? 'right' : 'wrong'}`} role="status">
           <strong>{ok ? 'Correct' : picked.length ? 'Not correct' : 'Not answered'}</strong>
           <Md>{q.why[lang]}</Md>
+          {q.after && <Zoomable path={q.after} alt="Answer diagram" />}
           <SeeCard key={q.id} q={q} />
         </div>
       )}

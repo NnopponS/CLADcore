@@ -41,7 +41,11 @@ export function Zoomable({ path, alt, className = '' }: { path: string; alt: str
           alt={alt}
           onError={() => setBroken(true)}
           // A wide diagram scrolls sideways on a phone instead of shrinking until it cannot be read.
-          onLoad={(e) => { e.currentTarget.style.minWidth = `${Math.min(e.currentTarget.naturalWidth * 0.65, 620)}px`; }}
+          // A small diagram is enlarged so its numbers can be read on a tablet.
+          onLoad={({ currentTarget: { style, naturalWidth: w } }) => {
+            style.minWidth = `${Math.min(w * 0.65, 620)}px`;
+            if (w < 480) style.width = `${w * 1.5}px`;
+          }}
         />
       </button>
       </div>
@@ -49,6 +53,10 @@ export function Zoomable({ path, alt, className = '' }: { path: string; alt: str
     </>
   );
 }
+
+export const Results = ({ text }: { text: string }) => (
+  <ul className="results">{text.split('\n').map((line) => <li key={line}>{line}</li>)}</ul>
+);
 
 export function VisualFigure({ id }: { id?: string }) {
   return <>{id?.split(',').map((one) => <OneFigure key={one} id={one} />)}</>;
@@ -70,6 +78,12 @@ function OneFigure({ id }: { id: string }) {
         <button type="button" className="link" onClick={() => setPlaying(gif ? '' : v.id)}>
           {gif ? 'Stop animation' : 'Play animation'}
         </button>
+      )}
+      {v.result && (
+        <details className="words">
+          <summary>{lang === 'th' ? 'ทายก่อน แล้วแตะดูค่าที่ LabVIEW รันได้' : 'Guess first, then tap to see what LabVIEW returned'}</summary>
+          <Results text={v.result} />
+        </details>
       )}
     </figure>
   );

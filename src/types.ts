@@ -9,6 +9,8 @@ export interface Question {
   /** one picture, or several separated by commas */
   image?: string;
   visual?: string;
+  /** a picture that would give the answer away, so it is shown with the explanation */
+  after?: string;
   options: { text: string; image?: string }[];
   correct: number[];
   why: Text;
@@ -52,5 +54,7 @@ export interface Visual {
   id: string;
   png: string;
   gif?: string;
+  /** what LabVIEW returned when the pictured VI ran, one "label = value" per line */
+  result?: string;
   alt: Text;
 }

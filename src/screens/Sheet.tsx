@@ -3,6 +3,7 @@ import { progress } from '../store';
 import { useFile } from '../vault';
 import { Head } from '../ui/bits';
 import { Md } from '../ui/Md';
+import { Results } from '../ui/Figure';
 import { Picture } from '../ui/Picture';
 import { QuickSheet } from '../ui/QuickSheet';
 import type { Lesson } from '../types';
@@ -50,7 +51,12 @@ export function Sheet({ lang: fixed }: { lang?: string }) {
                   <div key={i} className="sheet-card">
                     <div className="sheet-top">
                       <h4><mark>{i + 1}. {card.title[lang]}</mark></h4>
-                      {vs.map((v) => <Picture key={v.id} path={v.png} alt={v.alt[lang]} />)}
+                      {vs.map((v) => (
+                        <div key={v.id}>
+                          <Picture path={v.png} alt={v.alt[lang]} />
+                          {v.result && <Results text={v.result} />}
+                        </div>
+                      ))}
                       {card.explain && <Md className="say">{card.explain[lang]}</Md>}
                     </div>
                     <Md>{card.body[lang]}</Md>
