@@ -9,7 +9,7 @@ trap 'kill %1; rm -rf "$tmp"' EXIT
 until curl -s -o /dev/null http://localhost:5199/; do sleep 0.3; done
 one() {
   "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless --disable-gpu --no-pdf-header-footer --user-data-dir="$(cygpath -w "$tmp/$1")" \
-    --virtual-time-budget=20000 --print-to-pdf="$(cygpath -w "$tmp/$1.pdf")" "http://localhost:5199/#/sheet/$1" 2>/dev/null
+    --virtual-time-budget=20000 --print-to-pdf="$(cygpath -w "$tmp/$1.pdf")" "http://localhost:5199/#/sheet/$1/print" 2>/dev/null
   python -c '
 import sys, pymupdf
 d = pymupdf.open(sys.argv[1])

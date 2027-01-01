@@ -1,5 +1,6 @@
 import type { Domain, Exam, Lesson, Question, Text, Visual } from './types';
-import { DOMAINS } from './logic/progress';
+import { DOMAINS, type Progress } from './logic/progress';
+import { byNeed } from './logic/plan';
 import { content } from './vault';
 
 const raw = content();
@@ -43,9 +44,11 @@ export const lessons: Lesson[] = raw.lessons
   );
 export const lessonById = new Map(lessons.map((l) => [l.id, l]));
 
+/** NI's own example questions from the prep guide come first: nothing else is closer to the real exam. */
+const FIRST = 'exam-04';
 export const exams: Exam[] = raw.exams
   .map((e) => ({ ...e, questions: e.questions.map(clean) }))
-  .sort((a, b) => (a.kind === b.kind ? a.id.localeCompare(b.id) : a.kind === 'new' ? -1 : 1));
+  .sort((a, b) => (a.id === FIRST ? -1 : b.id === FIRST ? 1 : a.kind === b.kind ? a.id.localeCompare(b.id) : a.kind === 'new' ? -1 : 1));
 export const examById = new Map(exams.map((e) => [e.id, e]));
 
 export const WEAK_ID = 'weak';
@@ -60,6 +63,9 @@ export function examFor(x: { examId: string; qids?: string[] } | null | undefine
 export const questionById = new Map<string, Question>(
   [...lessons.flatMap((l) => l.questions), ...exams.flatMap((e) => e.questions)].map((q) => [q.id, q]),
 );
+
+/** Lessons in the order to study them now. */
+export const studyList = (p: Progress) => byNeed(p, lessons, (id) => questionById.get(id)?.lesson, Date.now());
 
 /** Practice pool per domain. Exam questions are used only while no lesson covers a domain, so mocks stay fresh. */
 export const pool = Object.fromEntries(

@@ -511,6 +511,9 @@ a.row:not(.last), .readiness { border-radius: 12px; }
 .sheet h4 { margin: 10px 0 4px; font: 600 0.9rem var(--pen); }
 .sheet h4 mark { background: #ffc9d6; padding: 0 6px; border-radius: 3px; }
 .sheet-lesson { padding-bottom: 10px; border-bottom: 2px dashed #1b1a17; }
+.sheet summary { min-height: 44px; padding: 10px 0 4px; font: 600 1.05rem var(--pen); cursor: pointer; }
+.sheet summary mark { background: #ffe066; padding: 1px 8px; border-radius: 3px; }
+.sheet-find { width: 100%; min-height: 48px; margin: 4px 0 12px; padding: 0 14px; border: 2px solid var(--rule); border-radius: 12px; background: var(--sheet); color: var(--ink); font-family: inherit; font-size: 1rem; }
 .sheet img { display: block; max-width: 100%; max-height: 240px; margin: 4px 0; border: 1px solid var(--rule); border-radius: 4px; }
 .sheet .md { font-size: 0.8125rem; line-height: 1.4; }
 .sheet .md table, .sheet table { border: 1px solid var(--rule-strong); border-radius: 0; font-size: 0.78rem; }

@@ -80,6 +80,46 @@ export async function logout() {
   location.reload();
 }
 
+/** Same name as in public/sw.js, which answers from this cache. */
+const CACHE = 'cladcore';
+const pictures = () => Object.entries(core!.files).filter(([path]) => !path.endsWith('.pdf')).map(([, [name]]) => new URL(VAULT + name, location.href).href);
+const cached = async (c: Cache) => new Set((await c.keys()).map((r) => r.url));
+
+/** How many pictures are not on this device yet. Null where offline use is not possible. */
+export async function missingOffline(): Promise<number | null> {
+  if (DEV || !('caches' in window) || !navigator.serviceWorker) return null;
+  try {
+    const have = await cached(await caches.open(CACHE));
+    return pictures().filter((u) => !have.has(u)).length;
+  } catch {
+    return null; // private window
+  }
+}
+
+/** Stores the app and every picture, still encrypted. False when some are missing; a second call gets only those. */
+export async function saveOffline(onLeft: (n: number) => void): Promise<boolean> {
+  const c = await caches.open(CACHE);
+  await navigator.storage?.persist?.();
+  const have = await cached(c);
+  const want = pictures();
+  // The files of the app itself were fetched before the service worker could see them.
+  const app = ['./', `${VAULT}core.bin`, `${VAULT}key.json`, ...performance.getEntriesByType('resource').map((e) => e.name).filter((n) => n.includes('/assets/'))];
+  const todo = [...app, ...want.filter((u) => !have.has(u))];
+  let left = todo.length;
+  let ok = true;
+  const worker = async () => {
+    for (let u = todo.pop(); u; u = todo.pop()) {
+      try { await c.add(u); onLeft(--left); } catch { ok = false; }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  // Pictures from an older version of the lessons.
+  const keep = new Set(want);
+  if (ok) for (const u of have) if (/\/vault\/[0-9a-f]{18}\.bin$/.test(u) && !keep.has(u)) await c.delete(u);
+  onLeft((await missingOffline()) ?? left);
+  return ok;
+}
+
 const TYPE: Record<string, string> = { png: 'image/png', webp: 'image/webp', gif: 'image/gif', pdf: 'application/pdf' };
 const urls = new Map<string, Promise<string>>();
 

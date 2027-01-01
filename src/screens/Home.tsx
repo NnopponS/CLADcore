@@ -1,11 +1,11 @@
 import { Bit } from '../ui/Bit';
 import { Md } from '../ui/Md';
-import { useRef, useState } from 'react';
-import { DOMAIN_LABEL, examFor, exams, lessonById, lessons, pool } from '../data';
+import { useEffect, useRef, useState } from 'react';
+import { DOMAIN_LABEL, examFor, exams, lessonById, lessons, pool, studyList } from '../data';
 import { DOMAINS, WEIGHT, daysUntil, emptyProgress, estimate, nextAction, parseProgress, passed, tally, type Tally } from '../logic/progress';
 import { progress, session, update } from '../store';
 import { href } from '../router';
-import { logout } from '../vault';
+import { logout, missingOffline, saveOffline } from '../vault';
 import { Dialog, DomainName, Meter, Wire } from '../ui/bits';
 import { Today } from '../ui/Today';
 import { examReady } from '../logic/plan';
@@ -17,7 +17,7 @@ export function Home() {
   const now = Date.now();
   const days = daysUntil(p.examDate, now);
   const live = examFor(s) ? s : null;
-  const action = nextAction(p, lessons.map((l) => ({ id: l.id, cards: l.cards.length })), !!live, now);
+  const action = nextAction(p, studyList(p).map((l) => ({ id: l.id, cards: l.cards.length })), !!live, now);
   const byDomain = Object.fromEntries(DOMAINS.map((d) => [d, tally(p, pool[d].map((q) => q.id))])) as Record<Domain, Tally>;
   const overall = estimate(byDomain);
   // 5 per card read, 10 per question whose latest answer is right
@@ -49,7 +49,7 @@ export function Home() {
       case 'exam': {
         const taken = new Set(p.attempts.map((a) => a.examId));
         const e = exams.find((x) => !taken.has(x.id)) ?? exams[0];
-        return { to: 'exam', verb: 'Take a mock exam', what: e?.title ?? 'No exams in this build' };
+        return { to: `exam/${e?.id ?? ''}`, verb: 'Take a mock exam', what: e?.title ?? 'No exams in this build' };
       }
     }
   })();
@@ -128,6 +128,7 @@ export function Home() {
         <p className="empty">None yet. Lessons under 80% show here after 3 answers.</p>
       )}
 
+      <Offline />
       <Backup />
     </>
   );
@@ -155,6 +156,29 @@ function Ready({ check }: { check: ReturnType<typeof examReady> }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** One tap puts every picture on this device, so lessons and exams work with no signal. */
+function Offline() {
+  const [left, setLeft] = useState<number | null>(null);
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  useEffect(() => { void missingOffline().then(setLeft); }, []);
+  if (left === null) return null; // this browser cannot store files, or it is the dev server
+  const save = async () => {
+    setState('busy');
+    setState(await saveOffline(setLeft) ? 'idle' : 'failed');
+  };
+  return (
+    <section>
+      <h2>Use without internet</h2>
+      {left === 0 ? <p role="status">Saved on this device. Lessons, quizzes and mock exams work offline.</p> : (
+        <>
+          <p>{state === 'failed' ? `${left} files could not be saved. Check the connection and try again.` : 'Download once on Wi-Fi, then study anywhere. The PDF is not included.'}</p>
+          <button type="button" className="btn primary" disabled={state === 'busy'} onClick={() => void save()}>{state === 'busy' ? `Saving, ${left} files left` : 'Save for offline (23 MB)'}</button>
+        </>
+      )}
     </section>
   );
 }

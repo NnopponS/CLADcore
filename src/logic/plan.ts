@@ -19,7 +19,19 @@ export interface Plan {
 /** Full mocks only. The weak-spot exam has its own question list. */
 export const mocksOf = (p: Progress) => p.attempts.filter((a) => !a.qids);
 
-/** `lessons` arrives in study order: high priority first. */
+/**
+ * In the last two days: lessons you got questions wrong in come first, and low-priority lessons
+ * you have no mistakes in are left out. Before that, the normal study order.
+ */
+export function byNeed<T extends PlanLesson>(p: Progress, lessons: T[], lessonOf: (qid: string) => string | undefined, now: number): T[] {
+  if (daysUntil(p.examDate, now) > 2) return lessons;
+  const missed = new Map<string | undefined, number>();
+  for (const [qid, ok] of Object.entries(p.last)) if (!ok) missed.set(lessonOf(qid), (missed.get(lessonOf(qid)) ?? 0) + 1);
+  const n = (l: T) => missed.get(l.id) ?? 0;
+  return lessons.filter((l) => l.priority !== 'LOW' || n(l)).sort((a, b) => n(b) - n(a));
+}
+
+/** `lessons` arrives in study order. */
 export function planFor(p: Progress, lessons: PlanLesson[], now: number): Plan {
   const days = Math.max(0, daysUntil(p.examDate, now));
   const isToday = (at?: number) => at !== undefined && localDate(at) === localDate(now);

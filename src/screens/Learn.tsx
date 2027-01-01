@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { COURSE_LABEL, PRIORITIES, lessonById, lessons } from '../data';
+import { COURSE_LABEL, PRIORITIES, lessonById, lessons, studyList } from '../data';
 import { QUIZ_PASS, QUIZ_SIZE, freshFirst, passed, recordQuiz, shuffle } from '../logic/progress';
 import { progress, update } from '../store';
 import { go, href, swap } from '../router';
@@ -16,7 +16,7 @@ const PRIORITY_LABEL = { HIGH: 'Study first', MEDIUM: 'Then', LOW: 'If time allo
 
 export function LearnList() {
   const p = progress.use();
-  const current = lessons.find((l) => !passed(p, l.id))?.id;
+  const current = studyList(p).find((l) => !passed(p, l.id))?.id;
   return (
     <>
       <Head title="Learn" />
@@ -244,7 +244,7 @@ function Quiz({ lesson }: { lesson: Lesson }) {
   }
 
   const ok = phase.right >= need;
-  const nextLesson = lessons.find((l) => l !== lesson && !passed(p, l.id));
+  const nextLesson = studyList(p).find((l) => l !== lesson && !passed(p, l.id));
   return (
     <div className="done finish">
       <Bit mood={ok ? 'happy' : 'think'} size={132} />

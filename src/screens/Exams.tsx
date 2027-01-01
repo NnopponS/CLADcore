@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { examFor, exams, lessonById, lessons, WEAK_ID } from '../data';
+import { examById, examFor, exams, lessonById, lessons, WEAK_ID } from '../data';
 import { weakestIn } from '../logic/plan';
 import { DOMAINS, isCorrect, localDate, pickWeak } from '../logic/progress';
 import { progress, session } from '../store';
@@ -32,12 +32,13 @@ function weakExam(): Exam {
   return examFor({ examId: WEAK_ID, qids })!;
 }
 
-export function ExamList() {
+/** `open` goes straight to the instructions of that exam. */
+export function ExamList({ open }: { open?: string }) {
   const p = progress.use();
   const s = session.use();
   const live = examFor(s);
   const [ask, setAsk] = useState<Exam | null>(null);
-  const [intro, setIntro] = useState<Exam | null>(null);
+  const [intro, setIntro] = useState<Exam | null>((!live && open && examById.get(open)) || null);
   const groups = [
     { title: 'New mock exams', list: exams.filter((e) => e.kind === 'new') },
     { title: 'Converted sample exams', list: exams.filter((e) => e.kind === 'classic') },

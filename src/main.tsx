@@ -24,6 +24,8 @@ function Gate() {
   return state === 'in' ? <Suspense fallback={null}><App /></Suspense> : null;
 }
 
+if (import.meta.env.PROD) void navigator.serviceWorker?.register('./sw.js').catch(() => {}); // without it the site still works online
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Gate />

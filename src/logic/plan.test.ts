@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { examReady, planFor, weakestIn, type PlanLesson } from './plan.ts';
+import { byNeed, examReady, planFor, weakestIn, type PlanLesson } from './plan.ts';
 import { emptyProgress, recordQuiz, type Attempt, type Tally } from './progress.ts';
 import type { Domain } from '../types';
 
@@ -23,6 +23,14 @@ test('falling behind moves lessons to the days left, exam day has none', () => {
   const last = planFor(p, lessons, day(33));
   assert.deepEqual([last.today.length, last.mocks.goal, last.sheet], [28, 2, true]);
   assert.deepEqual(planFor(p, lessons, day(34)).today, []);
+});
+
+test('last two days: mistakes first, low priority only where there are mistakes', () => {
+  const p = { ...p0, last: { 'l22-q1': false, 'l22-q2': false, 'l30-q1': false, 'l3-q1': true } };
+  const lessonOf = (q: string) => q.split('-')[0];
+  assert.deepEqual(byNeed(p, lessons, lessonOf, day(31)), lessons);
+  const list = byNeed(p, lessons, lessonOf, day(32)).map((l) => l.id);
+  assert.deepEqual([list.length, ...list.slice(0, 4)], [27, 'l22', 'l30', 'l0', 'l1']);
 });
 
 test('ready only when high lessons, two mocks and every domain are good', () => {

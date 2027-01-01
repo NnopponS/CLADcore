@@ -1,4 +1,4 @@
-import { lessonById, lessons, visuals } from '../data';
+import { lessonById, studyList, visuals } from '../data';
 import { passed, QUIZ_PASS } from '../logic/progress';
 import { planFor } from '../logic/plan';
 import { progress } from '../store';
@@ -33,7 +33,7 @@ function Tile({ lesson }: { lesson: Lesson }) {
 /** Today's lessons, and with `all` the rest of the day's work. */
 export function Today({ all = false }: { all?: boolean }) {
   const p = progress.use();
-  const plan = planFor(p, lessons, Date.now());
+  const plan = planFor(p, studyList(p), Date.now());
   const list = plan.today.map((id) => lessonById.get(id)!);
   const left = list.filter((l) => !passed(p, l.id)).length;
   const wrong = Object.keys(p.queue).length;

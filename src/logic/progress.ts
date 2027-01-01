@@ -210,8 +210,8 @@ export function nextAction(p: Progress, lessons: LessonRef[], hasSession: boolea
   if (queued >= 8) return { kind: 'wrong', count: queued };
   const due = Object.values(p.cards).filter((c) => c.due <= now).length;
   if (due >= 10) return { kind: 'flash', count: due };
-  // The day before and the day of the exam: rehearse instead of reading new material.
-  if (daysUntil(p.examDate, now) <= 1 && !p.attempts.some((a) => now - a.at < DAY)) return { kind: 'exam' };
+  // Last two days: a mock a day comes first. It shows which lessons still need you.
+  if (daysUntil(p.examDate, now) <= 2 && !p.attempts.some((a) => now - a.at < DAY)) return { kind: 'exam' };
   const open = lessons.find((l) => !passed(p, l.id));
   if (open) {
     const seen = p.seen[open.id] ?? 0;

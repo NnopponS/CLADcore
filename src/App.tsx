@@ -13,6 +13,9 @@ import { Sheet } from './screens/Sheet';
 // The PDF engine is large, so it loads only when the sheet is opened.
 const PdfView = lazy(() => import('./screens/PdfView'));
 
+/** A PDF page is unreadable at this width, so phones get the web page first. */
+const PHONE = matchMedia('(max-width: 700px)');
+
 const TABS = [['', 'Home'], ['learn', 'Learn'], ['review', 'Review'], ['exam', 'Exam'], ['sheet', 'Sheet']] as const;
 
 export function App() {
@@ -35,8 +38,8 @@ export function App() {
       : b === 'lessons' && c ? <LessonDrill key={c} ids={c.split(',')} />
       : <ReviewHome />
     )
-    : a === 'exam' ? <ExamList />
-    : a === 'sheet' ? (b ? <Sheet lang={b} /> : <Suspense fallback={null}><PdfView /></Suspense>)
+    : a === 'exam' ? <ExamList key={b} open={b} />
+    : a === 'sheet' ? (b === 'pdf' || (!b && !PHONE.matches) ? <Suspense fallback={null}><PdfView /></Suspense> : <Sheet lang={b} print={c === 'print'} />)
     : a === 'result' && b ? <Result key={b} id={b} />
     : <Home />;
 
